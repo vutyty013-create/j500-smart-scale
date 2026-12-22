@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="J-500 Smart Scale — កម្មវិធីតាមដានទម្ងន់ និងវិភាគ BMI ស្តង់ដារអាស៊ី។ ទិន្នន័យរក្សាទុកតែក្នុងទូរស័ព្ទអ្នកផ្ទាល់ (ឯកជន 100%, គ្មានម៉ាស៊ីនមេ)។" />
+  <meta name="theme-color" content="#005bbf" />
+  <title>J-500 Smart Scale — តាមដានទម្ងន់ &amp; BMI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+
+      --primary: #005bbf;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --success: #00875a;
+      --success-bright: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #6ee7b7;
+
+      --info: #0ea5e9;
+      --warning: #eab308;
+      --orange: #f97316;
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+      --danger-border: #fecdd3;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --font: 'Kantumruy Pro', 'Noto Sans Khmer', 'Khmer OS Siemreap', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .app-shell {
+      max-width: 440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--surface-soft);
+      position: relative;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #004ea8 0%, #006ad6 100%);
+      color: #ffffff;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 20px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: grid; place-items: center;
+      font-weight: 700; font-size: 16px; flex-shrink: 0;
+    }
+    .brand-text { min-width: 0; }
+    .brand-title {
+      margin: 0; font-size: 16px; font-weight: 700; line-height: 1.25;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-sub {
+      margin: 2px 0 0; font-size: 12px; color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .header-icon-btn {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      display: grid; place-items: center;
+      font-size: 16px; text-decoration: none; cursor: pointer;
+    }
+    .header-icon-btn:active { transform: scale(0.95); }
+
+    .goal-pill {
+      display: inline-flex; flex-direction: column; align-items: flex-end;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff; border-radius: 12px;
+      padding: 4px 10px; cursor: pointer; font-family: inherit;
+    }
+    .goal-pill-label { font-size: 10px; color: rgba(255, 255, 255, 0.85); line-height: 1.2; }
+    .goal-pill-value { font-size: 13px; font-weight: 700; line-height: 1.25; }
+
+    /* Main */
+    .main-content { padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .tab-panel { display: none; flex-direction: column; gap: 14px; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-bmi { border: 1.5px solid var(--success-border); transition: border-color 0.25s ease; }
+
+    .scan-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ecfdf5;
+      border: 1.5px solid #34d399;
+      color: #065f46;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .scan-banner.show { display: flex; }
+    .scan-dismiss {
+      border: none; background: rgba(6, 95, 70, 0.12); color: #065f46;
+      border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700;
+      cursor: pointer; font-family: inherit; flex-shrink: 0;
+    }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .section-title { margin: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .count-badge {
+      font-size: 12px; font-weight: 600; color: var(--primary);
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+    }
+
+    /* Carousel */
+    .carousel-wrap { position: relative; overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+    .carousel-track { display: flex; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); touch-action: pan-y; }
+    .slide {
+      min-width: 100%; padding: 16px; color: #ffffff;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .slide-1 { background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); }
+    .slide-2 { background: linear-gradient(135deg, #1e293b 0%, #0f4c81 100%); }
+    .slide-3 { background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%); }
+    .slide-body { min-width: 0; flex: 1; }
+    .slide-kicker {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; background: rgba(255, 255, 255, 0.16);
+      padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .slide-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .slide-desc { margin: 0 0 10px; font-size: 12px; color: rgba(255, 255, 255, 0.9); line-height: 1.4; }
+    .slide-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: none; background: #ffffff; color: var(--text);
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; text-decoration: none;
+    }
+    .slide-tag {
+      width: 58px; height: 58px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; flex-shrink: 0; line-height: 1.15;
+    }
+    .slide-tag strong { font-size: 16px; }
+    .carousel-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .dot {
+      width: 7px; height: 7px; border-radius: 999px; border: none; padding: 0;
+      background: #cbd5e1; cursor: pointer; transition: width 0.2s ease, background 0.2s ease;
+    }
+    .dot.active { width: 20px; background: var(--primary); }
+
+    /* Gender */
+    .gender-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; display: block; }
+    .gender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .gender-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 12px; border-radius: var(--radius-md);
+      border: 1.5px solid var(--border); background: var(--surface-soft);
+      color: var(--text-muted); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .gender-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .gender-btn.active.female { background: #fdf2f8; border-color: #db2777; color: #be185d; }
+
+    /* Privacy bar (clickable to open privacy settings!) */
+    .privacy-bar {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--success-soft); border: 1px solid #bbf7d0; color: #065f46;
+      border-radius: var(--radius-sm); padding: 8px 10px;
+      font-size: 12px; font-weight: 500; margin-bottom: 12px;
+      cursor: pointer; font-family: inherit; text-align: left;
+    }
+    .privacy-bar:hover { filter: brightness(0.98); }
+    .sync-chip {
+      font-size: 11px; font-weight: 700; color: #047857;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+    }
+
+    .date-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .date-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .date-input {
+      font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text);
+      background: var(--surface-muted); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 10px;
+    }
+
+    /* Metric Steppers */
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .metric-box {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .metric-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: center; }
+    .metric-input {
+      width: 100%; border: none; background: transparent; text-align: center;
+      font-family: inherit; font-size: 28px; font-weight: 700; line-height: 1.15;
+      padding: 2px 0; outline: none; border-radius: 8px;
+    }
+    .metric-input:focus { background: #ffffff; box-shadow: 0 0 0 2px var(--primary-border); }
+    .metric-input.weight { color: var(--primary); }
+    .metric-input.height { color: var(--success); }
+
+    .stepper-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    .step-btn {
+      border: none; border-radius: var(--radius-sm); padding: 8px 0;
+      font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .step-btn:active { transform: scale(0.94); }
+    .step-btn.minus { background: #e2e8f0; color: var(--text); }
+    .step-btn.plus-blue { background: var(--primary); color: #ffffff; }
+    .step-btn.plus-green { background: var(--success); color: #ffffff; }
+
+    .btn-primary {
+      width: 100%; border: none; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #005bbf 0%, #0070e0 100%);
+      color: #ffffff; font-family: inherit; font-size: 15px; font-weight: 700;
+      padding: 14px 16px; display: flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer; box-shadow: 0 6px 16px rgba(0, 91, 191, 0.25);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* BMI */
+    .bmi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .bmi-heading { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 0 0 4px; }
+    .bmi-score-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .bmi-value { font-size: 36px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    .bmi-status-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 700; padding: 4px 12px;
+      border-radius: 999px; color: #ffffff; white-space: nowrap;
+    }
+    .goal-summary { text-align: right; flex-shrink: 0; }
+    .goal-summary-label { font-size: 11px; color: var(--text-subtle); display: block; }
+    .goal-summary-value {
+      font-size: 13px; font-weight: 700; color: var(--primary);
+      background: transparent; border: none; padding: 2px 0; cursor: pointer; font-family: inherit;
+    }
+    .goal-summary-sub { display: block; font-size: 11px; color: var(--text-subtle); margin-top: 2px; }
+
+    .bmi-scale-wrap { margin: 14px 0; }
+    .bmi-bar { position: relative; display: flex; height: 12px; border-radius: 999px; }
+    .bmi-seg { height: 100%; }
+    .bmi-seg-1 { width: 20%; background: var(--info); border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+    .bmi-seg-2 { width: 25%; background: var(--success-bright); }
+    .bmi-seg-3 { width: 15%; background: var(--warning); }
+    .bmi-seg-4 { width: 20%; background: var(--orange); }
+    .bmi-seg-5 { width: 20%; background: var(--danger); border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
+    .bmi-marker {
+      position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%;
+      background: #0f172a; border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+      transform: translate(-50%, -50%); transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1); z-index: 2;
+    }
+    .bmi-ticks { position: relative; height: 18px; margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--text-subtle); }
+    .bmi-tick { position: absolute; top: 0; white-space: nowrap; }
+    .bmi-tick.start { left: 0; }
+    .bmi-tick.t185 { left: 20%; transform: translateX(-50%); }
+    .bmi-tick.t23  { left: 45%; transform: translateX(-50%); }
+    .bmi-tick.t25  { left: 60%; transform: translateX(-50%); }
+    .bmi-tick.t30  { left: 80%; transform: translateX(-50%); }
+    .bmi-tick.end  { right: 0; }
+
+    .bmi-advice { border-radius: var(--radius-md); padding: 12px; font-size: 13px; line-height: 1.55; font-weight: 500; }
+    .bmi-meta-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+      font-size: 12px; color: var(--text-muted);
+    }
+    .bmi-meta-row strong { color: var(--text); }
+
+    /* Charts & History */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 10px 8px; text-align: center;
+    }
+    .kpi-label { font-size: 11px; color: var(--text-subtle); display: block; margin-bottom: 2px; }
+    .kpi-val { font-size: 15px; font-weight: 700; color: var(--text); }
+    .kpi-val.good { color: var(--success); }
+    .kpi-val.warn { color: var(--danger); }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted);
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+
+    .chart-container { width: 100%; position: relative; margin-top: 8px; }
+    .chart-svg { width: 100%; height: 190px; display: block; }
+    .chart-tooltip {
+      position: absolute; pointer-events: none; background: #0f172a; color: #ffffff;
+      font-size: 11px; padding: 6px 8px; border-radius: 8px;
+      transform: translate(-50%, -115%); white-space: nowrap;
+      opacity: 0; transition: opacity 0.15s ease; z-index: 5;
+    }
+    .chart-tooltip.visible { opacity: 1; }
+
+    .toolbar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-secondary {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer;
+    }
+
+    .history-list { display: flex; flex-direction: column; gap: 8px; }
+    .history-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; background: var(--surface-soft);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .history-date { font-size: 13px; font-weight: 700; }
+    .history-meta { font-size: 12px; color: var(--text-subtle); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .delta-chip { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; }
+    .delta-down { background: var(--success-soft); color: var(--success); }
+    .delta-up { background: var(--danger-soft); color: var(--danger); }
+    .delta-flat { background: var(--surface-muted); color: var(--text-subtle); }
+    .history-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .history-weight { font-size: 16px; font-weight: 700; color: var(--primary); }
+    .icon-del-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--danger); cursor: pointer; display: grid; place-items: center;
+    }
+    .empty-state { text-align: center; padding: 22px 12px; color: var(--text-subtle); font-size: 13px; }
+
+    /* Locations */
+    .search-input {
+      width: 100%; font-family: inherit; font-size: 13px; color: var(--text);
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 10px 12px; outline: none; margin-bottom: 10px;
+    }
+    .location-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .loc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .loc-name { margin: 0; font-size: 14px; font-weight: 700; }
+    .loc-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .loc-open { background: var(--success-soft); color: var(--success); }
+    .loc-closed { background: var(--surface-muted); color: var(--text-subtle); }
+    .loc-detail { font-size: 12px; color: var(--text-muted); margin: 0; }
+    .loc-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 6px; border-top: 1px solid var(--surface-muted);
+    }
+    .map-link {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
+      color: var(--primary); text-decoration: none; background: var(--primary-soft);
+      padding: 6px 12px; border-radius: 999px;
+    }
+    .demo-note {
+      font-size: 11px; color: var(--text-subtle); background: var(--surface-muted);
+      padding: 8px 10px; border-radius: var(--radius-sm); border: 1px dashed var(--border-strong);
+    }
+
+    /* Privacy options */
+    .privacy-option {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border-radius: var(--radius-md);
+      background: var(--surface-soft); border: 1px solid var(--border);
+      margin-bottom: 10px; font-size: 13px;
+    }
+    .privacy-option small { display: block; font-size: 11px; color: var(--text-subtle); }
+    .btn-danger-outline {
+      width: 100%; border: 1px solid var(--danger-border); background: var(--danger-soft);
+      color: var(--danger); font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 11px; border-radius: var(--radius-md); cursor: pointer;
+    }
+    .btn-danger-solid {
+      width: 100%; border: none; background: var(--danger);
+      color: #ffffff; font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 11px; border-radius: var(--radius-md); cursor: pointer;
+    }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 440px;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 6px; z-index: 30;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-subtle);
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      border-radius: var(--radius-md); padding: 8px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-btn .nav-icon { font-size: 18px; line-height: 1; }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 408px; background: var(--surface);
+      border-radius: 22px; padding: 18px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+    .modal-desc { margin: 0 0 12px; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn-ghost {
+      border: 1px solid var(--border); background: var(--surface-muted); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 11px; border-radius: var(--radius-md); cursor: pointer; text-align: center;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(12px);
+      background: #0f172a; color: #ffffff; font-size: 13px; font-weight: 600;
+      padding: 10px 16px; border-radius: 999px;
+      display: flex; align-items: center; gap: 10px;
+      opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 60;
+      max-width: 92vw; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .toast-action {
+      border: none; background: rgba(255, 255, 255, 0.18); color: #93c5fd;
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-badge">J5</div>
+          <div class="brand-text">
+            <h1 class="brand-title">J-500 Smart Scale</h1>
+            <p class="brand-sub" id="greetingText">សួស្តី! តាមដានទម្ងន់ &amp; BMI</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="./qr.html" class="header-icon-btn" title="បង្កើត QR កូដសម្រាប់ម៉ាស៊ីន" aria-label="QR កូដ">QR</a>
+          <button type="button" class="goal-pill" id="openGoalBtn" aria-label="កែប្រែគោលដៅទម្ងន់">
+            <span class="goal-pill-label">គោលដៅ ✏️</span>
+            <span class="goal-pill-value tabular" id="headerGoalValue">60.0 kg</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Shown automatically when opened from a J-500 machine QR with ?w=...&h=... -->
+      <div class="scan-banner" id="scanBanner" role="status">
+        <span id="scanBannerText"></span>
+        <button type="button" class="scan-dismiss" id="scanDismissBtn">យល់ព្រម</button>
+      </div>
+
+      <!-- TAB 1: LOG -->
+      <section id="tab-log" class="tab-panel active" aria-label="កត់ត្រា">
+        <div>
+          <div class="carousel-wrap" id="carouselWrap">
+            <div class="carousel-track" id="carouselTrack">
+              <div class="slide slide-1">
+                <div class="slide-body">
+                  <span class="slide-kicker">🔒 ឯកជនភាព 100%</span>
+                  <h2 class="slide-title">ទិន្នន័យនៅតែក្នុងទូរស័ព្ទអ្នកប៉ុណ្ណោះ</h2>
+                  <p class="slide-desc">គ្មានម៉ាស៊ីនមេ (No Server) — ម្ចាស់ម៉ាស៊ីន J-500 មិនអាចមើលឃើញទិន្នន័យរបស់អ្នកឡើយ។</p>
+                  <button type="button" class="slide-btn" id="openPrivacyFromSlideBtn">🛡️ គ្រប់គ្រងទិន្នន័យ</button>
+                </div>
+                <div class="slide-tag"><strong>100%</strong>LOCAL</div>
+              </div>
+              <div class="slide slide-2">
+                <div class="slide-body">
+                  <span class="slide-kicker">📲 QR Code ម៉ាស៊ីន</span>
+                  <h2 class="slide-title">ស្កេនម្តង កត់ត្រាទម្ងន់ផ្ទាល់ខ្លួនភ្លាម</h2>
+                  <p class="slide-desc">បង្កើត QR កូដ Mini App ដាក់លើម៉ាស៊ីន J-500 សម្រាប់បោះពុម្ព ឬអេក្រង់ម៉ាស៊ីន។</p>
+                  <a href="./qr.html" class="slide-btn">🖨️ បើកទំព័រ QR Code</a>
+                </div>
+                <div class="slide-tag"><strong>QR</strong>READY</div>
+              </div>
+              <div class="slide slide-3">
+                <div class="slide-body">
+                  <span class="slide-kicker">🤝 សម្រាប់ម្ចាស់ម៉ាត &amp; ហាង</span>
+                  <h2 class="slide-title">ចង់ដាក់ម៉ាស៊ីន J-500 នៅមុខហាងអ្នក?</h2>
+                  <p class="slide-desc">ចំណូលអកម្មស្វ័យប្រវត្តិ + ទាក់ទងសហការផ្ទាល់តាម Telegram</p>
+                  <button type="button" class="slide-btn" id="partnerContactBtn">💬 ទាក់ទងសហការ</button>
+                </div>
+                <div class="slide-tag"><strong>J5</strong>PARTNER</div>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-dots" role="tablist" aria-label="ស្លាយផ្សព្វផ្សាយ">
+            <button type="button" class="dot active" data-slide="0" aria-label="ស្លាយ 1"></button>
+            <button type="button" class="dot" data-slide="1" aria-label="ស្លាយ 2"></button>
+            <button type="button" class="dot" data-slide="2" aria-label="ស្លាយ 3"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="gender-label">ជ្រើសរើសភេទ (Gender)</span>
+          <div class="gender-grid" role="group" aria-label="ភេទ">
+            <button type="button" class="gender-btn active" id="genderMale" data-gender="male">👨 ប្រុស (Male)</button>
+            <button type="button" class="gender-btn female" id="genderFemale" data-gender="female">👩 ស្រី (Female)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">⚖️ កត់ត្រាទម្ងន់ថ្ងៃនេះ</h2>
+            <span class="count-badge tabular" id="loggedDaysBadge">កត់ត្រា 0 ថ្ងៃ</span>
+          </div>
+
+          <button type="button" class="privacy-bar" id="openPrivacyBtn" aria-label="បើកការកំណត់ឯកជនភាព និងទិន្នន័យ">
+            <span>🔒 ភ្ជាប់តែនឹងទូរស័ព្ទអ្នក (គ្មានម៉ាស៊ីនមេ · 100%)</span>
+            <span class="sync-chip" id="syncStatusChip">ទូរស័ព្ទនេះ</span>
+          </button>
+
+          <div class="date-row">
+            <label class="date-label" for="entryDateInput">កាលបរិច្ឆេទ</label>
+            <input type="date" id="entryDateInput" class="date-input tabular" />
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <label class="metric-label" for="weightInput">ទម្ងន់ (kg)</label>
+              <input type="number" id="weightInput" class="metric-input weight tabular" inputmode="decimal" step="0.1" min="20" max="300" value="62.0" />
+              <div class="stepper-row">
+                <button type="button" class="step-btn minus tabular" id="weightMinus">-0.5</button>
+                <button type="button" class="step-btn plus-blue tabular" id="weightPlus">+0.5</button>
+              </div>
+            </div>
+            <div class="metric-box">
+              <label class="metric-label" for="heightInput">កម្ពស់ (cm)</label>
+              <input type="number" id="heightInput" class="metric-input height tabular" inputmode="numeric" step="1" min="80" max="250" value="168" />
+              <div class="stepper-row">
+                <button type="button" class="step-btn minus tabular" id="heightMinus">-1</button>
+                <button type="button" class="step-btn plus-green tabular" id="heightPlus">+1</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="saveEntryBtn">💾 រក្សាទុកទម្ងន់ថ្ងៃនេះ</button>
+        </div>
+
+        <div class="card card-bmi" id="bmiCard">
+          <div class="bmi-top">
+            <div>
+              <h2 class="bmi-heading">លទ្ធផលវិភាគ BMI (ស្តង់ដារអាស៊ី)</h2>
+              <div class="bmi-score-row">
+                <span class="bmi-value tabular" id="bmiValue">22.0</span>
+                <span class="bmi-status-pill" id="bmiStatusPill">✅ ស្តង់ដារល្អ</span>
+              </div>
+            </div>
+            <div class="goal-summary">
+              <span class="goal-summary-label">គោលដៅផ្ទាល់ខ្លួន</span>
+              <button type="button" class="goal-summary-value tabular" id="bmiGoalDeltaBtn">ត្រូវចុះ 2.0 kg ✏️</button>
+              <span class="goal-summary-sub tabular" id="bmiGoalTargetSub">ធៀបនឹង 60.0 kg</span>
+            </div>
+          </div>
+
+          <div class="bmi-scale-wrap">
+            <div class="bmi-bar" aria-label="បារ BMI ស្តង់ដារអាស៊ី">
+              <div class="bmi-seg bmi-seg-1"></div>
+              <div class="bmi-seg bmi-seg-2"></div>
+              <div class="bmi-seg bmi-seg-3"></div>
+              <div class="bmi-seg bmi-seg-4"></div>
+              <div class="bmi-seg bmi-seg-5"></div>
+              <div class="bmi-marker" id="bmiMarker" style="left: 39.44%;"></div>
+            </div>
+            <div class="bmi-ticks tabular">
+              <span class="bmi-tick start">ស្គម</span>
+              <span class="bmi-tick t185">18.5</span>
+              <span class="bmi-tick t23">23</span>
+              <span class="bmi-tick t25">25</span>
+              <span class="bmi-tick t30">30</span>
+              <span class="bmi-tick end">ធាត់</span>
+            </div>
+          </div>
+
+          <div class="bmi-advice" id="bmiAdvice"></div>
+
+          <div class="bmi-meta-row">
+            <span>ជួរទម្ងន់ស្តង់ដារសម្រាប់កម្ពស់នេះ:</span>
+            <strong class="tabular" id="healthyRangeText">52.2 – 64.6 kg</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CHARTS & HISTORY -->
+      <section id="tab-history" class="tab-panel" aria-label="ក្រាហ្វ និងប្រវត្តិ">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">បច្ចុប្បន្ន</span>
+            <span class="kpi-val tabular" id="kpiLatest">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">បម្រែបម្រួល</span>
+            <span class="kpi-val tabular" id="kpiChange">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">ទាប / ខ្ពស់</span>
+            <span class="kpi-val tabular" id="kpiMinMax">—</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">📈 ក្រាហ្វទម្ងន់</h2>
+            <div class="filter-pills" id="rangeFilter">
+              <button type="button" class="pill-btn" data-range="7">7 ថ្ងៃ</button>
+              <button type="button" class="pill-btn active" data-range="30">30 ថ្ងៃ</button>
+              <button type="button" class="pill-btn" data-range="all">ទាំងអស់</button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <svg class="chart-svg" id="weightChartSvg" viewBox="0 0 360 190" role="img" aria-label="ក្រាហ្វទម្ងន់ប្រចាំថ្ងៃ"></svg>
+            <div class="chart-tooltip tabular" id="chartTooltip"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">🗂️ ប្រវត្តិកត់ត្រា</h2>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-secondary" id="exportCsvBtn">⬇️ CSV</button>
+              <button type="button" class="btn-secondary" id="openPrivacyFromHistBtn">🔒 ឯកជនភាព</button>
+            </div>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LOCATIONS & QR -->
+      <section id="tab-locations" class="tab-panel" aria-label="ទីតាំង">
+        <div class="card">
+          <div class="section-head" style="margin-bottom:8px;">
+            <h2 class="section-title">📲 QR Code សម្រាប់ម៉ាស៊ីន J-500</h2>
+          </div>
+          <p class="loc-detail" style="margin-bottom:10px;">បង្កើត និងបោះពុម្ព QR កូដ Mini App ដើម្បីបិទលើម៉ាស៊ីន ឬបង្ហាញលើអេក្រង់ម៉ាស៊ីនស្កេន។</p>
+          <a href="./qr.html" class="btn-primary" style="text-decoration:none; padding:11px; font-size:14px;">🖨️ បើកកម្មវិធីបង្កើត QR Code</a>
+        </div>
+
+        <div class="card">
+          <div class="section-head" style="margin-bottom:8px;">
+            <h2 class="section-title">📍 ទីតាំងម៉ាស៊ីន J-500</h2>
+            <span class="count-badge tabular" id="locCountBadge">0 ទីតាំង</span>
+          </div>
+          <input type="search" id="locSearchInput" class="search-input" placeholder="ស្វែងរកតាមឈ្មោះហាង ឬតំបន់..." />
+          <div class="filter-pills" id="cityFilter">
+            <button type="button" class="pill-btn active" data-city="all">ទាំងអស់</button>
+            <button type="button" class="pill-btn" data-city="ភ្នំពេញ">ភ្នំពេញ</button>
+            <button type="button" class="pill-btn" data-city="សៀមរាប">សៀមរាប</button>
+            <button type="button" class="pill-btn" data-city="បាត់ដំបង">បាត់ដំបង</button>
+          </div>
+        </div>
+
+        <div class="demo-note">
+          ℹ️ ទីតាំងខាងក្រោមជា<strong>ទិន្នន័យគំរូ</strong> — កែប្រែបញ្ជីពិតក្នុងអថេរ <code>STATIONS</code> ក្នុង <code>index.html</code>។
+        </div>
+
+        <div id="locationsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="ការរុករកចម្បង">
+      <button type="button" class="nav-btn active" data-tab="tab-log">
+        <span class="nav-icon">⚖️</span><span>កត់ត្រា</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-history">
+        <span class="nav-icon">📈</span><span>ក្រាហ្វ &amp; ប្រវត្តិ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-locations">
+        <span class="nav-icon">📍</span><span>ទីតាំង &amp; QR</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Goal Modal -->
+  <div class="modal-backdrop" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal-sheet">
+      <h3 class="modal-title" id="goalModalTitle">កំណត់គោលដៅទម្ងន់ផ្ទាល់ខ្លួន</h3>
+      <p class="modal-desc" id="goalModalHint"></p>
+      <div class="metric-box">
+        <label class="metric-label" for="goalModalInput">គោលដៅទម្ងន់ (kg)</label>
+        <input type="number" id="goalModalInput" class="metric-input weight tabular" inputmode="decimal" step="0.5" min="20" max="300" value="60.0" />
+        <div class="stepper-row">
+          <button type="button" class="step-btn minus tabular" id="goalMinus">-0.5</button>
+          <button type="button" class="step-btn plus-blue tabular" id="goalPlus">+0.5</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="closeGoalModalBtn">បោះបង់</button>
+        <button type="button" class="btn-primary" id="saveGoalBtn" style="padding:11px; font-size:14px;">រក្សាទុក</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy & Data Control Modal -->
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-sheet">
+      <h3 class="modal-title" id="privacyModalTitle">🔒 ឯកជនភាព &amp; ការគ្រប់គ្រងទិន្នន័យ</h3>
+      <p class="modal-desc">
+        <strong>គ្មានម៉ាស៊ីនមេ (No Backend Server):</strong> ទិន្នន័យទម្ងន់ និង BMI ទាំងអស់ត្រូវបានរក្សាទុក<strong>តែក្នុងទូរស័ព្ទរបស់អ្នកផ្ទាល់</strong> (និងគណនី Telegram ផ្ទាល់ខ្លួនរបស់អ្នក ប្រសិនបើអ្នកអនុញ្ញាត)។ ម្ចាស់ម៉ាស៊ីន ឬអ្នកបង្កើតកម្មវិធី <strong>មិនអាចមើល ឬទទួលបានទិន្នន័យរបស់អ្នកឡើយ។</strong>
+      </p>
+
+      <div class="privacy-option">
+        <div>
+          <strong>ទូរស័ព្ទនេះតែប៉ុណ្ណោះ (Local Only)</strong>
+          <small>បិទការផ្ទុកលើ Telegram Cloud ផ្ទាល់ខ្លួនរបស់អ្នក</small>
+        </div>
+        <input type="checkbox" id="localOnlyToggle" style="width:20px; height:20px; accent-color:#005bbf;" />
+      </div>
+
+      <div class="modal-actions" style="margin-bottom:10px;">
+        <button type="button" class="btn-ghost" id="exportJsonBtn">⬇️ Backup JSON</button>
+        <label class="btn-ghost" style="cursor:pointer;">
+          ⬆️ បញ្ចូល Backup
+          <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+        </label>
+      </div>
+
+      <button type="button" class="btn-danger-outline" id="clearAllDataBtn">🗑️ លុបទិន្នន័យទាំងអស់ពីទូរស័ព្ទនេះ</button>
+      <div id="clearConfirmRow" style="display:none; margin-top:8px;">
+        <p class="modal-desc" style="color:#e11d48; margin-bottom:6px;">តើអ្នកប្រាកដជាចង់លុបទិន្នន័យទាំងអស់មែនទេ? មិនអាចត្រឡប់ក្រោយបានទេ។</p>
+        <div class="modal-actions" style="margin-top:0;">
+          <button type="button" class="btn-ghost" id="cancelClearBtn">បោះបង់</button>
+          <button type="button" class="btn-danger-solid" id="confirmClearBtn">បញ្ជាក់លុប</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="closePrivacyModalBtn" style="grid-column:span 2;">បិទ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Partner Contact Modal -->
+  <div class="modal-backdrop" id="partnerModal" role="dialog" aria-modal="true" aria-labelledby="partnerModalTitle">
+    <div class="modal-sheet">
+      <h3 class="modal-title" id="partnerModalTitle">🤝 សហការដាក់ម៉ាស៊ីន J-500</h3>
+      <p class="modal-desc">សម្រាប់ម្ចាស់ម៉ាត ហាងកាហ្វេ ក្លឹបហាត់ប្រាណ ឬឱសថស្ថាន៖ ទទួលបានចំណូលអកម្មពីម៉ាស៊ីន J-500។ (ទិន្នន័យសុខភាពភ្ញៀវមិនត្រូវបានប្រមូលឡើយ!)</p>
+      <div class="demo-note" style="margin-bottom:12px;">
+        ℹ️ កែប្រែតំណភ្ជាប់ Telegram ពិតរបស់អ្នកនៅអថេរ <code>PARTNER_TELEGRAM_URL</code> ក្នុង <code>index.html</code>។
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="closePartnerModalBtn">បិទ</button>
+        <a id="partnerTelegramLink" class="btn-primary" style="padding:11px; font-size:14px; text-decoration:none;" target="_blank" rel="noopener noreferrer">💬 ផ្ញើសារ Telegram</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button type="button" class="toast-action" id="toastAction" style="display:none;"></button>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. CONFIG — Customize your Telegram link & kiosk locations
+      // ============================================================
+      const PARTNER_TELEGRAM_URL = 'https://t.me/your_j500_partner_bot';
+
+      const STATIONS = [
+        { name: 'J-500 — ម៉ាត BKK1 (គំរូ)', city: 'ភ្នំពេញ', address: 'ផ្លូវ 282, សង្កាត់បឹងកេងកង 1', hours: '07:00 – 22:00', open: true, lat: 11.5519, lng: 104.9255 },
+        { name: 'J-500 — ទួលគោក Fitness Hub (គំរូ)', city: 'ភ្នំពេញ', address: 'ផ្លូវ 315, សង្កាត់បឹងកក់ 2', hours: '06:00 – 21:30', open: true, lat: 11.5762, lng: 104.8961 },
+        { name: 'J-500 — សៀមរាប Mart (គំរូ)', city: 'សៀមរាប', address: 'ផ្លូវស៊ីវុត្ថា, ក្រុងសៀមរាប', hours: '08:00 – 21:00', open: true, lat: 13.3611, lng: 103.8595 },
+        { name: 'J-500 — បាត់ដំបង Plaza (គំរូ)', city: 'បាត់ដំបង', address: 'ផ្លូវលេខ 1, ក្រុងបាត់ដំបង', hours: '07:30 – 20:00', open: false, lat: 13.0957, lng: 103.2022 }
+      ];
+
+      // ============================================================
+      // 2. PHONE-ONLY + OPTIONAL USER TELEGRAM CLOUD STORAGE
+      //    Zero backend. Zero tracking. Never touches shop owner server.
+      // ============================================================
+      const STORAGE_PREFIX = 'j500_private_v2';
+      const CHUNK_CHAR_LIMIT = 1200; // <= 3600 bytes UTF-8 even for all-Khmer text
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+      function hasCloudStorage() {
+        try {
+          return Boolean(tg && tg.CloudStorage && typeof tg.isVersionAtLeast === 'function' && tg.isVersionAtLeast('6.9'));
+        } catch (_) {
+          return false;
+        }
+      }
+
+      const StorageService = {
+        chunkString(str, size) {
+          const out = [];
+          for (let i = 0; i < str.length; i += size) out.push(str.slice(i, i + size));
+          return out.length ? out : [''];
+        },
+        readLocal() {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_PREFIX);
+            return raw ? JSON.parse(raw) : null;
+          } catch (_) { return null; }
+        },
+        writeLocal(data) {
+          try {
+            window.localStorage.setItem(STORAGE_PREFIX, JSON.stringify(data));
+            return true;
+          } catch (_) { return false; }
+        },
+        clearLocal() {
+          try { window.localStorage.removeItem(STORAGE_PREFIX); } catch (_) {}
+        },
+        label(localOnly) {
+          if (localOnly || !hasCloudStorage()) return 'ទូរស័ព្ទនេះ';
+          return 'TG Cloud ផ្ទាល់ខ្លួន';
+        },
+        load() {
+          return new Promise((resolve) => {
+            const local = this.readLocal();
+            if ((local && local.localOnly) || !hasCloudStorage()) {
+              resolve(local);
+              return;
+            }
+            tg.CloudStorage.getItem(`${STORAGE_PREFIX}_meta`, (err, metaRaw) => {
+              if (err || !metaRaw) { resolve(local); return; }
+              let meta;
+              try { meta = JSON.parse(metaRaw); } catch (_) { resolve(local); return; }
+              const count = Number(meta && meta.count) || 0;
+              if (count <= 0) { resolve(local); return; }
+              const keys = Array.from({ length: count }, (_, i) => `${STORAGE_PREFIX}_${i}`);
+              tg.CloudStorage.getItems(keys, (itemsErr, items) => {
+                if (itemsErr || !items) { resolve(local); return; }
+                try {
+                  const parsed = JSON.parse(keys.map((k) => items[k] || '').join(''));
+                  this.writeLocal(parsed);
+                  resolve(parsed);
+                } catch (_) {
+                  resolve(local);
+                }
+              });
+            });
+          });
+        },
+        save(data) {
+          const localOk = this.writeLocal(data);
+          if (data.localOnly || !hasCloudStorage()) return Promise.resolve(localOk);
+          const chunks = this.chunkString(JSON.stringify(data), CHUNK_CHAR_LIMIT);
+          return new Promise((resolve) => {
+            let done = 0;
+            let failed = false;
+            const finish = () => {
+              if (failed) { resolve(localOk); return; }
+              tg.CloudStorage.getItem(`${STORAGE_PREFIX}_meta`, (_, oldMetaRaw) => {
+                let prevCount = 0;
+                try { prevCount = JSON.parse(oldMetaRaw || '{}').count || 0; } catch (_) {}
+                tg.CloudStorage.setItem(
+                  `${STORAGE_PREFIX}_meta`,
+                  JSON.stringify({ count: chunks.length, updatedAt: Date.now() }),
+                  (metaErr) => {
+                    if (prevCount > chunks.length) {
+                      const stale = [];
+                      for (let i = chunks.length; i < prevCount; i++) stale.push(`${STORAGE_PREFIX}_${i}`);
+                      tg.CloudStorage.removeItems(stale, () => {});
+                    }
+                    resolve(!metaErr);
+                  }
+                );
+              });
+            };
+            chunks.forEach((chunk, idx) => {
+              tg.CloudStorage.setItem(`${STORAGE_PREFIX}_${idx}`, chunk, (err) => {
+                if (err) failed = true;
+                done += 1;
+                if (done === chunks.length) finish();
+              });
+            });
+          });
+        },
+        clearCloud() {
+          if (!hasCloudStorage()) return Promise.resolve();
+          return new Promise((resolve) => {
+            tg.CloudStorage.getItem(`${STORAGE_PREFIX}_meta`, (_, metaRaw) => {
+              let count = 0;
+              try { count = JSON.parse(metaRaw || '{}').count || 0; } catch (_) {}
+              const keys = [`${STORAGE_PREFIX}_meta`];
+              for (let i = 0; i < count; i++) keys.push(`${STORAGE_PREFIX}_${i}`);
+              tg.CloudStorage.removeItems(keys, () => resolve());
+            });
+          });
+        }
+      };
+
+      // ============================================================
+      // 3. PURE HELPERS
+      // ============================================================
+      const round1 = (v) => Math.round(v * 10) / 10;
+      const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const offsetDateISO = (daysAgo) => {
+        const d = new Date();
+        d.setDate(d.getDate() - daysAgo);
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      };
+      const todayISO = () => offsetDateISO(0);
+      const formatDisplayDate = (iso) => {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+        const [y, m, d] = iso.split('-');
+        return `${d}/${m}/${y}`;
+      };
+      const escapeHtml = (str) => String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+      function calculateBMI(w, h) {
+        const weight = Number(w), height = Number(h);
+        if (!Number.isFinite(weight) || !Number.isFinite(height) || weight <= 0 || height <= 0) return null;
+        return weight / ((height / 100) ** 2);
+      }
+
+      // Exact piecewise Asian BMI bar mapping matching CSS segment widths
+      function bmiToPercent(bmi) {
+        if (bmi == null || !Number.isFinite(bmi)) return 0;
+        const segs = [
+          { min: 14.0, max: 18.5, s: 0, e: 20 },
+          { min: 18.5, max: 23.0, s: 20, e: 45 },
+          { min: 23.0, max: 25.0, s: 45, e: 60 },
+          { min: 25.0, max: 30.0, s: 60, e: 80 },
+          { min: 30.0, max: 38.0, s: 80, e: 100 }
+        ];
+        if (bmi <= 14.0) return 0;
+        if (bmi >= 38.0) return 100;
+        const seg = segs.find((x) => bmi >= x.min && bmi <= x.max) || segs[segs.length - 1];
+        return seg.s + ((bmi - seg.min) / (seg.max - seg.min)) * (seg.e - seg.s);
+      }
+
+      function getAsianBmiCategory(bmi, gender) {
+        const g = gender === 'female' ? 'ស្ត្រី' : 'បុរស';
+        if (bmi == null) {
+          return { label: 'ទិន្នន័យមិនគ្រប់', emoji: 'ℹ️', color: '#64748b', bg: '#f1f5f9', border: '#cbd5e1', advice: 'សូមបញ្ចូលទម្ងន់ និងកម្ពស់ឱ្យបានត្រឹមត្រូវ។' };
+        }
+        if (bmi < 18.5) {
+          return { label: 'ស្គម', emoji: '⚠️', color: '#0284c7', bg: '#f0f9ff', border: '#7dd3fc', advice: `សម្រាប់${g} (ស្តង់ដារអាស៊ី < 18.5) ទម្ងន់នេះទាបជាងស្តង់ដារ។ គួរបន្ថែមអាហារូបត្ថម្ភ ប្រូតេអ៊ីន និងលំហាត់ប្រាណបង្កើនសាច់ដុំ។` };
+        }
+        if (bmi < 23.0) {
+          return { label: 'ស្តង់ដារល្អ', emoji: '✅', color: '#00875a', bg: '#ecfdf5', border: '#6ee7b7', advice: `ល្អណាស់! សម្រាប់${g} (ស្តង់ដារអាស៊ី 18.5–22.9) ទម្ងន់នេះសមស្របនឹងកម្ពស់។ សូមរក្សារបបអាហារ និងហាត់ប្រាណជាប្រចាំ។` };
+        }
+        if (bmi < 25.0) {
+          return { label: 'លើសទម្ងន់', emoji: '⚡', color: '#b45309', bg: '#fefce8', border: '#fde047', advice: `សម្រាប់${g} (ស្តង់ដារអាស៊ី 23.0–24.9) ចាប់ផ្តើមលើសទម្ងន់បន្តិច។ គួរកាត់បន្ថយជាតិស្ករ ខ្លាញ់ និងហាត់ប្រាណ 30 នាទី/ថ្ងៃ។` };
+        }
+        if (bmi < 30.0) {
+          return { label: 'ធាត់កម្រិត 1', emoji: '🟠', color: '#ea580c', bg: '#fff7ed', border: '#fdba74', advice: `សម្រាប់${g} (ស្តង់ដារអាស៊ី 25.0–29.9) ស្ថិតក្នុងកម្រិតធាត់កម្រិត 1។ គួរកំណត់គោលដៅចុះទម្ងន់យឺតៗ 0.5 kg/សប្តាហ៍។` };
+        }
+        return { label: 'ធាត់កម្រិត 2', emoji: '🚨', color: '#e11d48', bg: '#fff1f2', border: '#fda4af', advice: `សម្រាប់${g} (ស្តង់ដារអាស៊ី 30.0+) ស្ថិតក្នុងកម្រិតហានិភ័យខ្ពស់។ គួរពិគ្រោះជាមួយគ្រូពេទ្យដើម្បីរៀបចំផែនការថែទាំសុខភាព។` };
+      }
+
+      // ============================================================
+      // 4. STATE (Starts clean on every real customer's phone!)
+      // ============================================================
+      let state = {
+        gender: 'male',
+        weight: 62.0,
+        height: 168,
+        goalWeight: 60.0,
+        localOnly: false,
+        logs: [],
+        range: '30',
+        city: 'all',
+        search: ''
+      };
+
+      let slideIndex = 0;
+      let carouselTimer = null;
+      let toastTimer = null;
+      let lastDeleted = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      function haptic(type = 'light') {
+        try {
+          if (tg && tg.HapticFeedback) {
+            if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+            else tg.HapticFeedback.impactOccurred(type);
+          }
+        } catch (_) {}
+      }
+
+      function showToast(msg, actionLabel, onAction) {
+        clearTimeout(toastTimer);
+        $('toastText').textContent = msg;
+        const btn = $('toastAction');
+        if (actionLabel && typeof onAction === 'function') {
+          btn.textContent = actionLabel;
+          btn.style.display = 'inline-block';
+          btn.onclick = () => { onAction(); $('toast').classList.remove('show'); };
+        } else {
+          btn.style.display = 'none';
+          btn.onclick = null;
+        }
+        $('toast').classList.add('show');
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), 3200);
+      }
+
+      function sanitizeLogs(arr) {
+        if (!Array.isArray(arr)) return [];
+        const map = new Map();
+        arr.forEach((x) => {
+          if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(String(x.date))) return;
+          const w = Number(x.weight), h = Number(x.height);
+          if (!Number.isFinite(w) || !Number.isFinite(h)) return;
+          map.set(String(x.date), {
+            date: String(x.date),
+            weight: round1(clamp(w, 20, 300)),
+            height: Math.round(clamp(h, 80, 250))
+          });
+        });
+        return [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      async function persistState() {
+        await StorageService.save({
+          gender: state.gender,
+          weight: state.weight,
+          height: state.height,
+          goalWeight: state.goalWeight,
+          localOnly: state.localOnly,
+          logs: state.logs
+        });
+        $('syncStatusChip').textContent = StorageService.label(state.localOnly);
+      }
+
+      // ============================================================
+      // 5. RENDERING
+      // ============================================================
+      function renderAll() {
+        $('headerGoalValue').textContent = `${state.goalWeight.toFixed(1)} kg`;
+        $('genderMale').classList.toggle('active', state.gender === 'male');
+        $('genderFemale').classList.toggle('active', state.gender === 'female');
+        $('loggedDaysBadge').textContent = `កត់ត្រា ${state.logs.length} ថ្ងៃ`;
+        $('syncStatusChip').textContent = StorageService.label(state.localOnly);
+        $('localOnlyToggle').checked = state.localOnly;
+
+        if (document.activeElement !== $('weightInput')) $('weightInput').value = state.weight.toFixed(1);
+        if (document.activeElement !== $('heightInput')) $('heightInput').value = Math.round(state.height);
+
+        renderBMI();
+        renderHistoryAndChart();
+        renderLocations();
+      }
+
+      function renderBMI() {
+        const bmi = calculateBMI(state.weight, state.height);
+        const cat = getAsianBmiCategory(bmi, state.gender);
+
+        $('bmiValue').textContent = bmi != null ? bmi.toFixed(1) : '—';
+        $('bmiValue').style.color = cat.color;
+        $('bmiStatusPill').textContent = `${cat.emoji} ${cat.label}`;
+        $('bmiStatusPill').style.background = cat.color;
+        $('bmiCard').style.borderColor = cat.border;
+
+        $('bmiAdvice').textContent = cat.advice;
+        $('bmiAdvice').style.background = cat.bg;
+        $('bmiAdvice').style.color = cat.color === '#b45309' ? '#713f12' : cat.color;
+        $('bmiAdvice').style.border = `1px solid ${cat.border}`;
+        $('bmiMarker').style.left = `${bmiToPercent(bmi).toFixed(2)}%`;
+
+        const hm = state.height / 100;
+        const minIdeal = 18.5 * hm * hm;
+        const maxIdeal = 22.9 * hm * hm;
+        $('healthyRangeText').textContent = `${minIdeal.toFixed(1)} – ${maxIdeal.toFixed(1)} kg`;
+        $('goalModalHint').textContent = `ជួរទម្ងន់ស្តង់ដារអាស៊ីសម្រាប់កម្ពស់ ${Math.round(state.height)} cm៖ ${minIdeal.toFixed(1)} – ${maxIdeal.toFixed(1)} kg`;
+
+        const diff = round1(state.weight - state.goalWeight);
+        if (Math.abs(diff) < 0.05) {
+          $('bmiGoalDeltaBtn').textContent = 'ដល់គោលដៅហើយ! 🎉';
+          $('bmiGoalDeltaBtn').style.color = '#00875a';
+        } else if (diff > 0) {
+          $('bmiGoalDeltaBtn').textContent = `ត្រូវចុះ ${diff.toFixed(1)} kg ✏️`;
+          $('bmiGoalDeltaBtn').style.color = '#005bbf';
+        } else {
+          $('bmiGoalDeltaBtn').textContent = `ត្រូវឡើង ${Math.abs(diff).toFixed(1)} kg ✏️`;
+          $('bmiGoalDeltaBtn').style.color = '#0284c7';
+        }
+        $('bmiGoalTargetSub').textContent = `ធៀបនឹង ${state.goalWeight.toFixed(1)} kg`;
+      }
+
+      function renderHistoryAndChart() {
+        const asc = [...state.logs].sort((a, b) => a.date.localeCompare(b.date));
+        const filtered = state.range === 'all' ? asc : asc.filter((x) => x.date >= offsetDateISO(Number(state.range) - 1));
+        const desc = [...state.logs].sort((a, b) => b.date.localeCompare(a.date));
+
+        if (!filtered.length) {
+          $('kpiLatest').textContent = '—';
+          $('kpiChange').textContent = '—';
+          $('kpiChange').className = 'kpi-val tabular';
+          $('kpiMinMax').textContent = '—';
+        } else {
+          const latest = filtered[filtered.length - 1].weight;
+          const change = round1(latest - filtered[0].weight);
+          const ws = filtered.map((x) => x.weight);
+          $('kpiLatest').textContent = `${latest.toFixed(1)} kg`;
+          $('kpiChange').textContent = `${change > 0 ? '+' : ''}${change.toFixed(1)} kg`;
+          $('kpiChange').className = `kpi-val tabular ${change <= 0 ? 'good' : 'warn'}`;
+          $('kpiMinMax').textContent = `${Math.min(...ws).toFixed(1)}/${Math.max(...ws).toFixed(1)}`;
+        }
+
+        renderSvgChart(filtered);
+
+        if (!desc.length) {
+          $('historyList').innerHTML = `<div class="empty-state">មិនទាន់មានទិន្នន័យកត់ត្រាទេ។<br/>ទិន្នន័យរបស់អ្នកនឹងរក្សាទុកតែក្នុងទូរស័ព្ទនេះប៉ុណ្ណោះ — ចុច «រក្សាទុកទម្ងន់ថ្ងៃនេះ» ដើម្បីចាប់ផ្តើម។</div>`;
+          return;
+        }
+        $('historyList').innerHTML = desc.map((item, idx) => {
+          const prev = desc[idx + 1];
+          const bmi = calculateBMI(item.weight, item.height);
+          const cat = getAsianBmiCategory(bmi, state.gender);
+          let deltaHtml = '<span class="delta-chip delta-flat">ចាប់ផ្តើម</span>';
+          if (prev) {
+            const d = round1(item.weight - prev.weight);
+            if (d < 0) deltaHtml = `<span class="delta-chip delta-down tabular">${d.toFixed(1)} kg</span>`;
+            else if (d > 0) deltaHtml = `<span class="delta-chip delta-up tabular">+${d.toFixed(1)} kg</span>`;
+            else deltaHtml = '<span class="delta-chip delta-flat tabular">0.0 kg</span>';
+          }
+          return `
+            <div class="history-item">
+              <div>
+                <div class="history-date tabular">${escapeHtml(formatDisplayDate(item.date))}</div>
+                <div class="history-meta tabular"><span>BMI ${bmi != null ? bmi.toFixed(1) : '—'} · ${escapeHtml(cat.label)}</span>${deltaHtml}</div>
+              </div>
+              <div class="history-right">
+                <span class="history-weight tabular">${item.weight.toFixed(1)} kg</span>
+                <button type="button" class="icon-del-btn" data-del-date="${escapeHtml(item.date)}" aria-label="លុប">🗑️</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function renderSvgChart(points) {
+        const svg = $('weightChartSvg');
+        const W = 360, H = 190, pad = { top: 20, right: 16, bottom: 30, left: 40 };
+        const plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
+
+        if (!points.length) {
+          svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#64748b" font-size="13">មិនទាន់មានទិន្នន័យសម្រាប់ក្រាហ្វ</text>`;
+          return;
+        }
+        const vals = points.map((p) => p.weight).concat([state.goalWeight]);
+        let minV = Math.min(...vals) - 1, maxV = Math.max(...vals) + 1;
+        if (maxV - minV < 2) { minV -= 1; maxV += 1; }
+        const xOf = (i) => (points.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (points.length - 1)) * plotW);
+        const yOf = (v) => pad.top + ((maxV - v) / (maxV - minV)) * plotH;
+
+        let gridHtml = '';
+        for (let i = 0; i <= 3; i++) {
+          const v = minV + ((maxV - minV) * i) / 3;
+          const y = yOf(v);
+          gridHtml += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#e2e8f0" /><text x="${pad.left - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="11">${v.toFixed(1)}</text>`;
+        }
+        const goalY = yOf(state.goalWeight);
+        const coords = points.map((p, i) => ({ x: xOf(i), y: yOf(p.weight), p }));
+        const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+        const areaPath = points.length > 1 ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${H - pad.bottom} L ${coords[0].x.toFixed(1)} ${H - pad.bottom} Z` : '';
+
+        const xLabels = [{ x: coords[0].x, text: points[0].date.slice(5) }];
+        if (points.length > 2) xLabels.push({ x: coords[Math.floor(points.length / 2)].x, text: points[Math.floor(points.length / 2)].date.slice(5) });
+        if (points.length > 1) xLabels.push({ x: coords[coords.length - 1].x, text: points[points.length - 1].date.slice(5) });
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#005bbf" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#005bbf" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          ${gridHtml}
+          <line x1="${pad.left}" y1="${goalY.toFixed(1)}" x2="${W - pad.right}" y2="${goalY.toFixed(1)}" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 4" />
+          <text x="${W - pad.right}" y="${(goalY - 4).toFixed(1)}" text-anchor="end" fill="#059669" font-size="10" font-weight="700">គោលដៅ ${state.goalWeight.toFixed(1)}kg</text>
+          ${areaPath ? `<path d="${areaPath}" fill="url(#areaGrad)" />` : ''}
+          ${points.length > 1 ? `<path d="${linePath}" fill="none" stroke="#005bbf" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />` : ''}
+          ${coords.map((c, i) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${points.length > 15 ? 3.5 : 4.5}" fill="#005bbf" stroke="#ffffff" stroke-width="2" class="chart-dot" data-idx="${i}" style="cursor:pointer;" />`).join('')}
+          ${xLabels.map((l) => `<text x="${l.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="11">${l.text}</text>`).join('')}
+        `;
+
+        svg.querySelectorAll('.chart-dot').forEach((dot) => {
+          const show = () => {
+            const c = coords[Number(dot.dataset.idx)];
+            if (!c) return;
+            const bmi = calculateBMI(c.p.weight, c.p.height);
+            const tip = $('chartTooltip');
+            tip.textContent = `${formatDisplayDate(c.p.date)} · ${c.p.weight.toFixed(1)} kg (BMI ${bmi != null ? bmi.toFixed(1) : '—'})`;
+            tip.style.left = `${(c.x / W) * 100}%`;
+            tip.style.top = `${(c.y / H) * 100}%`;
+            tip.classList.add('visible');
+          };
+          dot.addEventListener('mouseenter', show);
+          dot.addEventListener('click', show);
+          dot.addEventListener('mouseleave', () => $('chartTooltip').classList.remove('visible'));
+        });
+      }
+
+      function renderLocations() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = STATIONS.filter((s) => (state.city === 'all' || s.city === state.city) && (!q || s.name.toLowerCase().includes(q) || s.address.toLowerCase().includes(q) || s.city.toLowerCase().includes(q)));
+        $('locCountBadge').textContent = `${filtered.length} ទីតាំង`;
+        $('locationsList').innerHTML = filtered.length ? filtered.map((s) => {
+          const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.lat},${s.lng}`)}`;
+          return `
+            <article class="location-card">
+              <div class="loc-top">
+                <h3 class="loc-name">${escapeHtml(s.name)}</h3>
+                <span class="loc-badge ${s.open ? 'loc-open' : 'loc-closed'}">${s.open ? '🟢 កំពុងបើក' : '⚪ បិទ'}</span>
+              </div>
+              <p class="loc-detail">📍 ${escapeHtml(s.address)} (${escapeHtml(s.city)})</p>
+              <div class="loc-actions">
+                <span class="loc-detail tabular">🕒 ${escapeHtml(s.hours)}</span>
+                <a class="map-link" href="${url}" target="_blank" rel="noopener noreferrer">🗺️ បើកផែនទី</a>
+              </div>
+            </article>`;
+        }).join('') : `<div class="card empty-state">រកមិនឃើញទីតាំងត្រូវនឹងការស្វែងរកទេ។</div>`;
+      }
+
+      // ============================================================
+      // 6. CAROUSEL, NAVIGATION & QR AUTO-FILL
+      // ============================================================
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === tabId));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+        $('chartTooltip').classList.remove('visible');
+        haptic('light');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setSlide(index) {
+        slideIndex = (index + 3) % 3;
+        $('carouselTrack').style.transform = `translateX(-${slideIndex * 100}%)`;
+        document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === slideIndex));
+      }
+
+      function startCarouselAuto() {
+        stopCarouselAuto();
+        carouselTimer = setInterval(() => setSlide(slideIndex + 1), 5500);
+      }
+      function stopCarouselAuto() {
+        if (carouselTimer) { clearInterval(carouselTimer); carouselTimer = null; }
+      }
+
+      function applyQrQueryParams() {
+        const params = new URLSearchParams(window.location.search);
+        const rawW = params.get('w');
+        const rawH = params.get('h');
+        const machine = params.get('m');
+        let applied = [];
+
+        if (rawW !== null && Number.isFinite(parseFloat(rawW))) {
+          state.weight = round1(clamp(parseFloat(rawW), 20, 300));
+          applied.push(`${state.weight.toFixed(1)} kg`);
+        }
+        if (rawH !== null && Number.isFinite(parseFloat(rawH))) {
+          state.height = Math.round(clamp(parseFloat(rawH), 80, 250));
+          applied.push(`${state.height} cm`);
+        }
+        if (applied.length > 0) {
+          const mLabel = machine ? ` #${machine.replace(/[^\w-]/g, '').slice(0, 12)}` : '';
+          $('scanBannerText').textContent = `📷 ទទួលទិន្នន័យពីម៉ាស៊ីន J-500${mLabel}៖ ${applied.join(' / ')} — ចុច «រក្សាទុក» ដើម្បីរក្សាលើទូរស័ព្ទអ្នក!`;
+          $('scanBanner').classList.add('show');
+          // Immediately clear health numbers from URL bar for privacy
+          try {
+            window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+          } catch (_) {}
+        }
+      }
+
+      // ============================================================
+      // 7. EVENTS
+      // ============================================================
+      function bindEvents() {
+        document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+        document.querySelectorAll('.dot').forEach((d) => d.addEventListener('click', () => { setSlide(Number(d.dataset.slide)); startCarouselAuto(); }));
+
+        let touchX = 0;
+        $('carouselWrap').addEventListener('touchstart', (e) => { stopCarouselAuto(); touchX = e.touches[0].clientX; }, { passive: true });
+        $('carouselWrap').addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].clientX - touchX;
+          if (Math.abs(dx) > 40) setSlide(slideIndex + (dx < 0 ? 1 : -1));
+          startCarouselAuto();
+        }, { passive: true });
+
+        $('scanDismissBtn').addEventListener('click', () => $('scanBanner').classList.remove('show'));
+
+        // Partner modal
+        $('partnerTelegramLink').href = PARTNER_TELEGRAM_URL;
+        $('partnerContactBtn').addEventListener('click', () => $('partnerModal').classList.add('open'));
+        $('closePartnerModalBtn').addEventListener('click', () => $('partnerModal').classList.remove('open'));
+        $('partnerModal').addEventListener('click', (e) => { if (e.target === $('partnerModal')) $('partnerModal').classList.remove('open'); });
+
+        // Privacy modal
+        const openPrivacy = () => {
+          $('localOnlyToggle').checked = state.localOnly;
+          $('clearConfirmRow').style.display = 'none';
+          $('privacyModal').classList.add('open');
+        };
+        $('openPrivacyBtn').addEventListener('click', openPrivacy);
+        $('openPrivacyFromSlideBtn').addEventListener('click', openPrivacy);
+        $('openPrivacyFromHistBtn').addEventListener('click', openPrivacy);
+        $('closePrivacyModalBtn').addEventListener('click', () => $('privacyModal').classList.remove('open'));
+        $('privacyModal').addEventListener('click', (e) => { if (e.target === $('privacyModal')) $('privacyModal').classList.remove('open'); });
+
+        $('localOnlyToggle').addEventListener('change', async () => {
+          state.localOnly = $('localOnlyToggle').checked;
+          if (state.localOnly) await StorageService.clearCloud();
+          await persistState();
+          renderAll();
+          showToast(state.localOnly ? 'រក្សាទុកតែក្នុងទូរស័ព្ទនេះប៉ុណ្ណោះ' : 'បើកសមកាលកម្ម Telegram Cloud ផ្ទាល់ខ្លួន');
+        });
+
+        $('exportJsonBtn').addEventListener('click', () => {
+          const payload = JSON.stringify({
+            app: 'J-500 Smart Scale',
+            exportedAt: new Date().toISOString(),
+            gender: state.gender,
+            weight: state.weight,
+            height: state.height,
+            goalWeight: state.goalWeight,
+            logs: state.logs
+          }, null, 2);
+          downloadFile(payload, `j500-backup-${todayISO()}.json`, 'application/json;charset=utf-8;');
+          showToast('បានទាញយកឯកសារ Backup JSON');
+        });
+
+        $('importJsonInput').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (parsed.gender === 'male' || parsed.gender === 'female') state.gender = parsed.gender;
+            if (Number.isFinite(Number(parsed.weight))) state.weight = round1(clamp(Number(parsed.weight), 20, 300));
+            if (Number.isFinite(Number(parsed.height))) state.height = Math.round(clamp(Number(parsed.height), 80, 250));
+            if (Number.isFinite(Number(parsed.goalWeight))) state.goalWeight = round1(clamp(Number(parsed.goalWeight), 20, 300));
+            state.logs = sanitizeLogs(parsed.logs);
+            renderAll();
+            await persistState();
+            showToast(`បានបញ្ចូលទិន្នន័យ ${state.logs.length} ថ្ងៃ`);
+          } catch (_) {
+            showToast('ឯកសារ Backup មិនត្រឹមត្រូវទេ');
+          }
+          e.target.value = '';
+        });
+
+        $('clearAllDataBtn').addEventListener('click', () => { $('clearConfirmRow').style.display = 'block'; });
+        $('cancelClearBtn').addEventListener('click', () => { $('clearConfirmRow').style.display = 'none'; });
+        $('confirmClearBtn').addEventListener('click', async () => {
+          state.logs = [];
+          state.weight = 62.0;
+          state.height = 168;
+          state.goalWeight = 60.0;
+          StorageService.clearLocal();
+          await StorageService.clearCloud();
+          $('clearConfirmRow').style.display = 'none';
+          $('privacyModal').classList.remove('open');
+          renderAll();
+          showToast('បានលុបទិន្នន័យទាំងអស់រួចរាល់');
+        });
+
+        // Goal modal
+        const openGoal = () => { $('goalModalInput').value = state.goalWeight.toFixed(1); $('goalModal').classList.add('open'); };
+        $('openGoalBtn').addEventListener('click', openGoal);
+        $('bmiGoalDeltaBtn').addEventListener('click', openGoal);
+        $('closeGoalModalBtn').addEventListener('click', () => $('goalModal').classList.remove('open'));
+        $('goalModal').addEventListener('click', (e) => { if (e.target === $('goalModal')) $('goalModal').classList.remove('open'); });
+        $('goalMinus').addEventListener('click', () => { $('goalModalInput').value = round1(clamp((Number($('goalModalInput').value) || 60) - 0.5, 20, 300)).toFixed(1); });
+        $('goalPlus').addEventListener('click', () => { $('goalModalInput').value = round1(clamp((Number($('goalModalInput').value) || 60) + 0.5, 20, 300)).toFixed(1); });
+        $('saveGoalBtn').addEventListener('click', async () => {
+          state.goalWeight = round1(clamp(Number($('goalModalInput').value) || state.goalWeight, 20, 300));
+          $('goalModal').classList.remove('open');
+          renderAll();
+          await persistState();
+          haptic('success');
+          showToast(`បានកំណត់គោលដៅ ${state.goalWeight.toFixed(1)} kg`);
+        });
+
+        // Gender
+        [$('genderMale'), $('genderFemale')].forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            state.gender = btn.dataset.gender;
+            haptic('light');
+            renderAll();
+            await persistState();
+          });
+        });
+
+        // Weight & Height steppers
+        const setW = (v) => { state.weight = round1(clamp(v, 20, 300)); $('weightInput').value = state.weight.toFixed(1); renderBMI(); };
+        const setH = (v) => { state.height = Math.round(clamp(v, 80, 250)); $('heightInput').value = state.height; renderBMI(); };
+        $('weightMinus').addEventListener('click', () => { haptic('light'); setW(state.weight - 0.5); });
+        $('weightPlus').addEventListener('click', () => { haptic('light'); setW(state.weight + 0.5); });
+        $('weightInput').addEventListener('input', () => { const v = parseFloat($('weightInput').value); if (v >= 20 && v <= 300) { state.weight = round1(v); renderBMI(); } });
+        $('weightInput').addEventListener('blur', () => { const v = parseFloat($('weightInput').value); setW(Number.isFinite(v) ? v : state.weight); });
+        $('heightMinus').addEventListener('click', () => { haptic('light'); setH(state.height - 1); });
+        $('heightPlus').addEventListener('click', () => { haptic('light'); setH(state.height + 1); });
+        $('heightInput').addEventListener('input', () => { const v = parseFloat($('heightInput').value); if (v >= 80 && v <= 250) { state.height = Math.round(v); renderBMI(); } });
+        $('heightInput').addEventListener('blur', () => { const v = parseFloat($('heightInput').value); setH(Number.isFinite(v) ? v : state.height); });
+
+        // Save daily entry
+        $('saveEntryBtn').addEventListener('click', async () => {
+          const date = $('entryDateInput').value || todayISO();
+          state.weight = round1(clamp(Number($('weightInput').value) || state.weight, 20, 300));
+          state.height = Math.round(clamp(Number($('heightInput').value) || state.height, 80, 250));
+          const idx = state.logs.findIndex((x) => x.date === date);
+          if (idx >= 0) state.logs[idx] = { date, weight: state.weight, height: state.height };
+          else state.logs.push({ date, weight: state.weight, height: state.height });
+          $('scanBanner').classList.remove('show');
+          renderAll();
+          await persistState();
+          haptic('success');
+          showToast(idx >= 0 ? `បានកែប្រែថ្ងៃ ${formatDisplayDate(date)}` : `បានរក្សាទុក ${state.weight.toFixed(1)} kg លើទូរស័ព្ទអ្នក`);
+        });
+
+        // Range filter
+        document.querySelectorAll('#rangeFilter .pill-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.range = btn.dataset.range;
+            document.querySelectorAll('#rangeFilter .pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            $('chartTooltip').classList.remove('visible');
+            renderHistoryAndChart();
+          });
+        });
+
+        // Delete with undo
+        $('historyList').addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-del-date]');
+          if (!btn) return;
+          const date = btn.dataset.delDate;
+          const idx = state.logs.findIndex((x) => x.date === date);
+          if (idx === -1) return;
+          lastDeleted = state.logs.splice(idx, 1)[0];
+          renderAll();
+          await persistState();
+          showToast(`បានលុប ${formatDisplayDate(date)}`, 'ត្រឡប់ក្រោយ', async () => {
+            if (!lastDeleted) return;
+            state.logs.push(lastDeleted);
+            lastDeleted = null;
+            renderAll();
+            await persistState();
+          });
+        });
+
+        // Export CSV
+        $('exportCsvBtn').addEventListener('click', () => {
+          if (!state.logs.length) { showToast('មិនទាន់មានទិន្នន័យសម្រាប់នាំចេញទេ'); return; }
+          const rows = [['Date', 'Weight_kg', 'Height_cm', 'BMI', 'Category']];
+          [...state.logs].sort((a, b) => a.date.localeCompare(b.date)).forEach((item) => {
+            const bmi = calculateBMI(item.weight, item.height);
+            rows.push([item.date, item.weight.toFixed(1), item.height, bmi != null ? bmi.toFixed(1) : '', getAsianBmiCategory(bmi, state.gender).label]);
+          });
+          const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          downloadFile(csv, `j500-weight-log-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+          showToast('បានទាញយក CSV រួចរាល់');
+        });
+
+        // Locations filter
+        $('locSearchInput').addEventListener('input', () => { state.search = $('locSearchInput').value; renderLocations(); });
+        document.querySelectorAll('#cityFilter .pill-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.city = btn.dataset.city;
+            document.querySelectorAll('#cityFilter .pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            renderLocations();
+          });
+        });
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // ============================================================
+      // 8. INIT
+      // ============================================================
+      async function init() {
+        $('entryDateInput').value = todayISO();
+
+        if (tg) {
+          try {
+            tg.ready();
+            tg.expand();
+            const firstName = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
+            if (firstName) $('greetingText').textContent = `សួស្តី ${firstName}! តាមដានទម្ងន់ & BMI`;
+          } catch (_) {}
+        }
+
+        const saved = await StorageService.load();
+        if (saved && typeof saved === 'object') {
+          if (saved.gender === 'male' || saved.gender === 'female') state.gender = saved.gender;
+          if (Number.isFinite(Number(saved.weight))) state.weight = round1(clamp(Number(saved.weight), 20, 300));
+          if (Number.isFinite(Number(saved.height))) state.height = Math.round(clamp(Number(saved.height), 80, 250));
+          if (Number.isFinite(Number(saved.goalWeight))) state.goalWeight = round1(clamp(Number(saved.goalWeight), 20, 300));
+          state.localOnly = Boolean(saved.localOnly);
+          state.logs = sanitizeLogs(saved.logs);
+        }
+
+        // Apply QR scan params AFTER loading saved state so freshly scanned weight wins!
+        applyQrQueryParams();
+
+        setSlide(0);
+        startCarouselAuto();
+        bindEvents();
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

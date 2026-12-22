@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="បង្កើត និងបោះពុម្ព QR Code សម្រាប់ម៉ាស៊ីន J-500 Smart Scale និង Telegram Mini App" />
+  <title>J-500 Smart Scale — បង្កើត QR Code ម៉ាស៊ីន</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="./vendor/qrcode.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #005bbf;
+      --primary-soft: #eff6ff;
+      --success: #00875a;
+      --success-soft: #ecfdf5;
+      --font: 'Kantumruy Pro', 'Noto Sans Khmer', 'Khmer OS Siemreap', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--primary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dynamic-box {
+      display: none;
+      background: var(--primary-soft);
+      border: 1px dashed #93c5fd;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .dynamic-box.show { display: block; }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      grid-column: span 2;
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .hint-box {
+      margin-top: 14px;
+      background: var(--success-soft);
+      border: 1px solid #bbf7d0;
+      color: #065f46;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .code-snippet {
+      display: block;
+      margin-top: 6px;
+      background: rgba(15, 23, 42, 0.06);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      word-break: break-all;
+      color: #0f172a;
+    }
+
+    /* Print-Ready Poster Card */
+    .poster-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 26px;
+      padding: 28px 22px 22px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    .poster-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .poster-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #004ea8 0%, #006ad6 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+    }
+
+    .poster-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .poster-sub {
+      margin: 6px 0 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .qr-frame {
+      display: inline-flex;
+      padding: 14px;
+      background: #ffffff;
+      border: 3px solid #005bbf;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    .qr-frame svg {
+      display: block;
+      width: 240px;
+      height: 240px;
+    }
+
+    .poster-machine {
+      display: inline-block;
+      background: #eff6ff;
+      color: #005bbf;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .poster-privacy {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .poster-url {
+      font-size: 11px;
+      color: #64748b;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      display: none;
+      z-index: 50;
+    }
+    .toast.show { display: block; }
+
+    /* Clean Print Styles — prints ONLY the poster card */
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .topbar, .controls-panel, .toast { display: none !important; }
+      .layout { display: block; max-width: 100%; }
+      .poster-card {
+        border: 2px solid #005bbf;
+        box-shadow: none;
+        max-width: 520px;
+        margin: 24px auto;
+        page-break-inside: avoid;
+      }
+      .qr-frame svg { width: 320px; height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>📲 បង្កើត QR Code សម្រាប់ម៉ាស៊ីន J-500</h1>
+      <a href="./index.html" class="back-link">← ត្រឡប់ទៅ Mini App</a>
+    </div>
+
+    <div class="layout">
+      <!-- Controls -->
+      <section class="panel controls-panel" aria-label="ការកំណត់ QR Code">
+        <div class="mode-tabs">
+          <button type="button" class="mode-btn active" id="modeStatic">🖨️ QR ថេរ (បិទលើម៉ាស៊ីន)</button>
+          <button type="button" class="mode-btn" id="modeDynamic">⚖️ QR ជាមួយលទ្ធផល (?w=&amp;h=)</button>
+        </div>
+
+        <div class="field">
+          <label for="baseUrlInput">តំណភ្ជាប់ Mini App ឬ Telegram Bot URL</label>
+          <input id="baseUrlInput" type="url" value="https://vutyty013-create.github.io/j500-smart-scale/" placeholder="https://t.me/YourBot/app" />
+        </div>
+
+        <div class="dynamic-box" id="dynamicBox">
+          <div class="row-2">
+            <div class="field" style="margin-bottom:0;">
+              <label for="dynWeight">ទម្ងន់ (kg)</label>
+              <input id="dynWeight" type="number" step="0.1" min="20" max="300" value="62.5" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="dynHeight">កម្ពស់ (cm)</label>
+              <input id="dynHeight" type="number" step="1" min="80" max="250" value="168" />
+            </div>
+          </div>
+          <p style="margin:8px 0 0; font-size:11px; color:#1e40af;">
+            ពេលភ្ញៀវស្កេន QR នេះ កម្មវិធីនឹងបំពេញទម្ងន់ &amp; កម្ពស់ចូលទូរស័ព្ទភ្ញៀវដោយស្វ័យប្រវត្តិ (មិនរក្សាទុកលើម៉ាស៊ីនមេឡើយ)។
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="titleInput">ចំណងជើងលើផ្ទាំង Poster</label>
+          <input id="titleInput" type="text" value="J-500 Smart Scale" />
+        </div>
+
+        <div class="field">
+          <label for="subtitleInput">សារណែនាំភ្ញៀវ</label>
+          <input id="subtitleInput" type="text" value="ស្កេនដើម្បីកត់ត្រាទម្ងន់ &amp; BMI ផ្ទាល់ខ្លួន" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="machineInput">ស្លាកម៉ាស៊ីន (ស្រេចចិត្ត)</label>
+            <input id="machineInput" type="text" value="ម៉ាស៊ីន #01" />
+          </div>
+          <div class="field">
+            <label for="ecLevel">កម្រិតការពារ Error</label>
+            <select id="ecLevel">
+              <option value="H" selected>H (30% — ល្អបំផុតសម្រាប់បោះពុម្ព)</option>
+              <option value="Q">Q (25% — ខ្ពស់)</option>
+              <option value="M">M (15% — មធ្យម)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-grid">
+          <button type="button" class="btn btn-primary" id="downloadPngBtn">⬇️ ទាញយកផ្ទាំង Poster (PNG 1200×1600)</button>
+          <button type="button" class="btn btn-secondary" id="downloadSvgBtn">⬇️ ទាញយក SVG</button>
+          <button type="button" class="btn btn-secondary" id="printBtn">🖨️ បោះពុម្ព (Print)</button>
+          <button type="button" class="btn btn-secondary" id="copyUrlBtn" style="grid-column:span 2;">📋 ចម្លងតំណភ្ជាប់ QR</button>
+        </div>
+
+        <div class="hint-box">
+          <strong>🔒 ឯកជនភាពភ្ញៀវ 100%:</strong>
+          QR Code នេះបើកកម្មវិធីផ្ទាល់លើទូរស័ព្ទភ្ញៀវ ហើយរក្សាទុកទិន្នន័យតែក្នុងឧបករណ៍ភ្ញៀវរៀងៗខ្លួន។
+          <br />
+          <strong>សម្រាប់អេក្រង់ម៉ាស៊ីនស្កេន (Dynamic QR):</strong>
+          <span class="code-snippet">https://vutyty013-create.github.io/j500-smart-scale/?w=62.5&amp;h=168&amp;m=01</span>
+        </div>
+      </section>
+
+      <!-- Live Poster Preview -->
+      <section class="poster-card" id="posterCard" aria-label="ផ្ទាំង Poster QR Code">
+        <div class="poster-brand">
+          <div class="poster-logo">J5</div>
+          <h2 class="poster-title" id="previewTitle">J-500 Smart Scale</h2>
+        </div>
+        <p class="poster-sub" id="previewSub">ស្កេនដើម្បីកត់ត្រាទម្ងន់ &amp; BMI ផ្ទាល់ខ្លួន</p>
+        <div class="qr-frame" id="qrFrame"></div>
+        <div>
+          <span class="poster-machine" id="previewMachine">ម៉ាស៊ីន #01</span>
+        </div>
+        <div class="poster-privacy">
+          🔒 ទិន្នន័យរក្សាទុកតែក្នុងទូរស័ព្ទអ្នកផ្ទាល់ (ឯកជន 100%)
+        </div>
+        <p class="poster-url" id="previewUrl"></p>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      let mode = 'static';
+      let currentSvgMarkup = '';
+      let toastTimer = null;
+
+      // Default to current GitHub Pages origin if hosted on github.io or http(s)
+      if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost')) {
+        const cleanBase = window.location.href.replace(/qr\.html(?:\?.*|#.*)?$/i, '');
+        if (cleanBase && cleanBase !== window.location.href) {
+          $('baseUrlInput').value = cleanBase;
+        }
+      }
+
+      function showToast(msg) {
+        clearTimeout(toastTimer);
+        $('toast').textContent = msg;
+        $('toast').classList.add('show');
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2500);
+      }
+
+      function buildTargetUrl() {
+        const raw = $('baseUrlInput').value.trim() || 'https://vutyty013-create.github.io/j500-smart-scale/';
+        if (mode === 'static') return raw;
+        try {
+          const u = new URL(raw);
+          const w = parseFloat($('dynWeight').value);
+          const h = parseInt($('dynHeight').value, 10);
+          const m = $('machineInput').value.trim().replace(/[^\w-]/g, '');
+          if (Number.isFinite(w)) u.searchParams.set('w', w.toFixed(1));
+          if (Number.isFinite(h)) u.searchParams.set('h', String(h));
+          if (m) u.searchParams.set('m', m);
+          return u.toString();
+        } catch (_) {
+          return raw;
+        }
+      }
+
+      function buildQrSvg(qr, pixelSize) {
+        const count = qr.getModuleCount();
+        const margin = 4;
+        const total = count + margin * 2;
+        let pathD = '';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              pathD += `M${c + margin},${r + margin}h1v1h-1z`;
+            }
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${pixelSize}" height="${pixelSize}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${pathD}" fill="#0f172a"/></svg>`;
+      }
+
+      function render() {
+        const targetUrl = buildTargetUrl();
+        const ec = $('ecLevel').value || 'H';
+        const title = $('titleInput').value.trim() || 'J-500 Smart Scale';
+        const sub = $('subtitleInput').value.trim() || 'ស្កេនដើម្បីកត់ត្រាទម្ងន់ & BMI';
+        const machine = $('machineInput').value.trim();
+
+        $('previewTitle').textContent = title;
+        $('previewSub').textContent = sub;
+        $('previewMachine').textContent = machine;
+        $('previewMachine').style.display = machine ? 'inline-block' : 'none';
+        $('previewUrl').textContent = targetUrl;
+
+        const qr = window.qrcode(0, ec);
+        qr.addData(targetUrl);
+        qr.make();
+        currentSvgMarkup = buildQrSvg(qr, 512);
+        $('qrFrame').innerHTML = buildQrSvg(qr, 240);
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function downloadPosterPng() {
+        const targetUrl = buildTargetUrl();
+        const ec = $('ecLevel').value || 'H';
+        const qr = window.qrcode(0, ec);
+        qr.addData(targetUrl);
+        qr.make();
+
+        const W = 1200, H = 1600;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#eef2f7';
+        ctx.fillRect(0, 0, W, H);
+
+        // Card
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, 70, 70, W - 140, H - 140, 56);
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#005bbf';
+        ctx.stroke();
+
+        // Brand badge
+        ctx.fillStyle = '#005bbf';
+        roundRect(ctx, W / 2 - 64, 150, 128, 128, 36);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 56px "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('J5', W / 2, 216);
+
+        // Title & Subtitle
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 62px "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif';
+        ctx.fillText($('titleInput').value.trim() || 'J-500 Smart Scale', W / 2, 355);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 34px "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif';
+        ctx.fillText($('subtitleInput').value.trim() || 'ស្កេនដើម្បីកត់ត្រាទម្ងន់ & BMI', W / 2, 430);
+
+        // QR Frame
+        const qrBoxSize = 720;
+        const qrX = (W - qrBoxSize) / 2;
+        const qrY = 500;
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, qrX, qrY, qrBoxSize, qrBoxSize, 40);
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#005bbf';
+        ctx.stroke();
+
+        // Draw QR modules crisply onto canvas
+        const count = qr.getModuleCount();
+        const margin = 4;
+        const total = count + margin * 2;
+        const drawSize = qrBoxSize - 64;
+        const cell = drawSize / total;
+        const startX = qrX + 32;
+        const startY = qrY + 32;
+        ctx.fillStyle = '#0f172a';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(
+                Math.floor(startX + (c + margin) * cell),
+                Math.floor(startY + (r + margin) * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
+          }
+        }
+
+        // Machine label pill
+        const machine = $('machineInput').value.trim();
+        if (machine) {
+          ctx.fillStyle = '#eff6ff';
+          roundRect(ctx, W / 2 - 170, 1265, 340, 68, 34);
+          ctx.fill();
+          ctx.strokeStyle = '#bfdbfe';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = '#005bbf';
+          ctx.font = 'bold 30px "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif';
+          ctx.fillText(machine, W / 2, 1300);
+        }
+
+        // Privacy pill
+        ctx.fillStyle = '#ecfdf5';
+        roundRect(ctx, 130, 1365, W - 260, 74, 24);
+        ctx.fill();
+        ctx.fillStyle = '#065f46';
+        ctx.font = '600 26px "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif';
+        ctx.fillText('ទិន្នន័យរក្សាទុកតែក្នុងទូរស័ព្ទអ្នកផ្ទាល់ (ឯកជន 100%)', W / 2, 1403);
+
+        // URL footer
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 22px monospace';
+        const displayUrl = targetUrl.length > 64 ? targetUrl.slice(0, 61) + '...' : targetUrl;
+        ctx.fillText(displayUrl, W / 2, 1480);
+
+        canvas.toBlob((blob) => {
+          if (blob) {
+            downloadBlob(blob, 'j500-smart-scale-poster.png');
+            showToast('បានទាញយក Poster PNG រួចរាល់');
+          }
+        }, 'image/png');
+      }
+
+      // Bindings
+      $('modeStatic').addEventListener('click', () => {
+        mode = 'static';
+        $('modeStatic').classList.add('active');
+        $('modeDynamic').classList.remove('active');
+        $('dynamicBox').classList.remove('show');
+        render();
+      });
+
+      $('modeDynamic').addEventListener('click', () => {
+        mode = 'dynamic';
+        $('modeDynamic').classList.add('active');
+        $('modeStatic').classList.remove('active');
+        $('dynamicBox').classList.add('show');
+        render();
+      });
+
+      ['baseUrlInput', 'dynWeight', 'dynHeight', 'titleInput', 'subtitleInput', 'machineInput', 'ecLevel']
+        .forEach((id) => $(id).addEventListener('input', render));
+
+      $('downloadPngBtn').addEventListener('click', downloadPosterPng);
+      $('downloadSvgBtn').addEventListener('click', () => {
+        downloadBlob(new Blob([currentSvgMarkup], { type: 'image/svg+xml;charset=utf-8' }), 'j500-qr-code.svg');
+        showToast('បានទាញយក SVG រួចរាល់');
+      });
+      $('printBtn').addEventListener('click', () => window.print());
+      $('copyUrlBtn').addEventListener('click', async () => {
+        const url = buildTargetUrl();
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('បានចម្លងតំណភ្ជាប់ QR');
+        } catch (_) {
+          showToast(url);
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
